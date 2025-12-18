@@ -2,8 +2,8 @@ import React, { useState, useEffect } from "react";
 import styled, { keyframes } from "styled-components";
 
 const float = keyframes`
-  0%, 100% { transform: translateY(0px);}
-  50% { transform: translateY(-4px);}
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.75; }
 `;
 
 const GridSVG = styled.svg`
@@ -26,8 +26,8 @@ const Square = styled.rect`
     $isHovered ? (theme.primary ? theme.primary + "55" : "#8b45ff55") : "transparent"};
   transition: fill 0.4s, stroke 0.2s;
   animation: ${float} ${({ $delay }) => 2 + $delay}s ease-in-out infinite;
+  will-change: opacity;
 `;
-
 
 export const InteractiveGridPattern = ({
   width = 32,
@@ -41,7 +41,7 @@ export const InteractiveGridPattern = ({
   useEffect(() => {
     const interval = setInterval(() => {
       setSnakeIndex((i) => (i + 1) % (horizontal * vertical));
-    }, 44); // wave speed
+    }, 140); // wave speed
     return () => clearInterval(interval);
   }, [horizontal, vertical]);
 

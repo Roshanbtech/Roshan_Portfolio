@@ -1,49 +1,29 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link as LinkR } from "react-router-dom";
-import styled, { useTheme, keyframes } from "styled-components";
+import styled, { keyframes, useTheme } from "styled-components";
 import logoImage from "../images/galaxy.png";
 import githubIcon from "../images/github.png";
 import { Bio } from "../data/constants";
 import { MenuRounded, Close } from "@mui/icons-material";
 
 const glowPulse = keyframes`
-  0%, 100% {
-    text-shadow: 0 0 20px rgba(139, 69, 255, 0.8), 0 0 40px rgba(139, 69, 255, 0.6);
-  }
-  50% {
-    text-shadow: 0 0 30px rgba(139, 69, 255, 1), 0 0 60px rgba(139, 69, 255, 0.8);
-  }
+  0%, 100% { text-shadow: 0 0 20px rgba(139, 69, 255, 0.8), 0 0 40px rgba(139, 69, 255, 0.6); }
+  50% { text-shadow: 0 0 30px rgba(139, 69, 255, 1), 0 0 60px rgba(139, 69, 255, 0.8); }
 `;
 
-const fadeInUp = keyframes`
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-`;
-
-const rotate = keyframes`
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
+const rotateOnce = keyframes`
+  from { transform: rotate(0deg) scale(1); }
+  to { transform: rotate(360deg) scale(1.08); }
 `;
 
 const slideDown = keyframes`
-  0% {
-    transform: translateY(-20px);
-    opacity: 0;
-  }
-  100% {
-    transform: translateY(0);
-    opacity: 1;
-  }
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+`;
+
+const slideUp = keyframes`
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
 `;
 
 const Nav = styled.nav`
@@ -53,20 +33,15 @@ const Nav = styled.nav`
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1rem;
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 50;
   border-bottom: 1px solid rgba(139, 69, 255, 0.2);
-  transition: all 0.3s ease;
 
   &::before {
     content: "";
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     background: linear-gradient(
       135deg,
       rgba(139, 69, 255, 0.05),
@@ -89,7 +64,6 @@ const NavbarContainer = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 1rem;
 
   @media (max-width: 960px) {
     padding: 0 16px;
@@ -101,29 +75,23 @@ const NavLogo = styled(LinkR)`
   align-items: center;
   text-decoration: none;
   color: inherit;
-  transition: all 0.3s ease;
+  transition: transform 0.3s ease;
 
   img {
     height: 42px;
     max-width: 42px;
     object-fit: contain;
-    animation: ${rotate} 8s infinite linear;
-    transition: all 0.3s ease;
+    transition: transform 0.3s ease, filter 0.3s ease;
     filter: drop-shadow(0 4px 8px rgba(139, 69, 255, 0.3));
   }
 
   span {
     margin-left: 12px;
-    font-family: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont,
-      sans-serif;
+    font-family: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 1.5rem;
     font-weight: 800;
     letter-spacing: -0.02em;
-    background: linear-gradient(
-      135deg,
-      ${({ theme }) => theme.text_primary},
-      ${({ theme }) => theme.primary}
-    );
+    background: linear-gradient(135deg, ${({ theme }) => theme.text_primary}, ${({ theme }) => theme.primary});
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -134,8 +102,7 @@ const NavLogo = styled(LinkR)`
     transform: translateY(-2px);
 
     img {
-      animation-duration: 2s;
-      transform: scale(1.1);
+      animation: ${rotateOnce} 700ms ease-out 1;
       filter: drop-shadow(0 6px 12px rgba(139, 69, 255, 0.5));
     }
 
@@ -145,14 +112,8 @@ const NavLogo = styled(LinkR)`
   }
 
   @media (max-width: 768px) {
-    img {
-      height: 36px;
-    }
-
-    span {
-      font-size: 1.3rem;
-      margin-left: 10px;
-    }
+    img { height: 36px; }
+    span { font-size: 1.3rem; margin-left: 10px; }
   }
 `;
 
@@ -175,10 +136,10 @@ const NavLink = styled.a`
   font-weight: 500;
   font-size: 16px;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   text-decoration: none;
   position: relative;
   padding: 8px 0;
+  transition: transform 0.25s ease, color 0.25s ease;
 
   &::after {
     content: "";
@@ -187,12 +148,8 @@ const NavLink = styled.a`
     left: 0;
     width: 0;
     height: 2px;
-    background: linear-gradient(
-      135deg,
-      ${({ theme }) => theme.primary},
-      #ff006e
-    );
-    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    background: linear-gradient(135deg, ${({ theme }) => theme.primary}, #ff006e);
+    transition: width 0.35s ease;
     border-radius: 1px;
   }
 
@@ -200,13 +157,7 @@ const NavLink = styled.a`
     color: ${({ theme }) => theme.text_primary};
     transform: translateY(-2px);
 
-    &::after {
-      width: 100%;
-    }
-  }
-
-  &:active {
-    color: ${({ theme }) => theme.primary};
+    &::after { width: 100%; }
   }
 `;
 
@@ -225,54 +176,30 @@ const GithubButton = styled.a`
   align-items: center;
   justify-content: center;
   gap: 8px;
-
   min-width: 140px;
   padding: 12px 24px;
-
-  background: linear-gradient(135deg, #8b45ff 0%, #ff006e 50%, #8b45ff 100%);
-  background-size: 200% 200%;
   border-radius: 50px;
   border: 2px solid transparent;
-
   font-weight: 600;
   font-size: 14px;
   color: white;
   letter-spacing: 0.5px;
   text-transform: uppercase;
   text-decoration: none;
-
+  cursor: pointer;
   position: relative;
   overflow: hidden;
-  cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+
+  background: linear-gradient(135deg, #8b45ff 0%, #ff006e 50%, #8b45ff 100%);
+  background-size: 200% 200%;
 
   box-shadow: 0 4px 16px rgba(139, 69, 255, 0.3), 0 2px 8px rgba(0, 0, 0, 0.2);
 
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.2),
-      transparent
-    );
-    transition: left 0.6s;
-  }
-
   &:hover {
-    transform: translateY(-2px) scale(1.02);
-    background-position: 100% 0;
-    box-shadow: 0 8px 24px rgba(139, 69, 255, 0.4),
-      0 4px 12px rgba(0, 0, 0, 0.3);
-
-    &::before {
-      left: 100%;
-    }
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(139, 69, 255, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
+    filter: brightness(1.05);
   }
 
   img {
@@ -289,7 +216,7 @@ const MobileIcon = styled.button`
   padding: 10px;
   border-radius: 12px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
   backdrop-filter: blur(10px);
 
   &:hover {
@@ -299,8 +226,8 @@ const MobileIcon = styled.button`
     box-shadow: 0 4px 12px rgba(139, 69, 255, 0.3);
   }
 
-  @media screen and (max-width: 768px) {
-    display: flex;
+  @media (max-width: 768px) {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     color: ${({ theme }) => theme.text_primary};
@@ -309,16 +236,13 @@ const MobileIcon = styled.button`
 
 const MobileMenuOverlay = styled.div`
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  inset: 0;
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(5px);
   z-index: 999;
-  opacity: ${({ $isOpen }) => ($isOpen ? 1 : 0)};
-  visibility: ${({ $isOpen }) => ($isOpen ? "visible" : "hidden")};
-  transition: all 0.3s ease;
+  opacity: ${({ $open }) => ($open ? 1 : 0)};
+  pointer-events: ${({ $open }) => ($open ? "auto" : "none")};
+  transition: opacity 0.25s ease;
 `;
 
 const MobileMenu = styled.div`
@@ -335,57 +259,19 @@ const MobileMenu = styled.div`
   gap: 16px;
   border-radius: 20px 0 0 20px;
   border: 1px solid rgba(139, 69, 255, 0.2);
-  box-shadow: 0 16px 40px rgba(139, 69, 255, 0.15),
-    0 8px 24px rgba(0, 0, 0, 0.3);
-  transform: ${({ $isOpen }) =>
-    $isOpen ? "translateX(0)" : "translateX(100%)"};
-  animation: ${({ $isOpen }) => ($isOpen ? slideDown : "none")} 0.3s ease;
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 16px 40px rgba(139, 69, 255, 0.15), 0 8px 24px rgba(0, 0, 0, 0.3);
   z-index: 1000;
 
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(
-      135deg,
-      rgba(139, 69, 255, 0.08),
-      rgba(255, 0, 110, 0.05),
-      rgba(139, 69, 255, 0.03)
-    );
-    border-radius: 20px 0 0 20px;
-  }
-
-  & > * {
-    position: relative;
-    z-index: 2;
-  }
-
-  ${NavLink} {
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-    padding: 14px 0;
-    border-bottom: 1px solid rgba(139, 69, 255, 0.15);
-    font-size: 16px;
-
-    &:last-of-type {
-      border-bottom: none;
-    }
-
-    &:hover {
-      color: ${({ theme }) => theme.primary};
-      padding-left: 8px;
-    }
-  }
+  transform: translateX(${({ $open }) => ($open ? "0" : "100%")});
+  animation: ${({ $open }) => ($open ? slideDown : slideUp)} 0.25s ease;
+  transition: transform 0.25s ease;
 `;
 
 const MobileMenuHeader = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 
   h3 {
     font-family: "Space Grotesk", sans-serif;
@@ -393,11 +279,7 @@ const MobileMenuHeader = styled.div`
     margin: 0;
     font-size: 1.2rem;
     font-weight: 700;
-    background: linear-gradient(
-      135deg,
-      ${({ theme }) => theme.text_primary},
-      ${({ theme }) => theme.primary}
-    );
+    background: linear-gradient(135deg, ${({ theme }) => theme.text_primary}, ${({ theme }) => theme.primary});
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -411,7 +293,7 @@ const CloseButton = styled.button`
   cursor: pointer;
   padding: 8px;
   border-radius: 8px;
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
   backdrop-filter: blur(10px);
 
   &:hover {
@@ -421,106 +303,112 @@ const CloseButton = styled.button`
   }
 `;
 
+const MobileNavLink = styled.a`
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  color: ${({ theme }) => theme.text_primary}DD;
+  text-decoration: none;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(139, 69, 255, 0.15);
+  transition: color 0.2s ease, padding-left 0.2s ease;
+
+  &:hover {
+    color: ${({ theme }) => theme.primary};
+    padding-left: 8px;
+  }
+`;
+
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const theme = useTheme();
 
-  const toggleMenu = () => setIsOpen(!isOpen);
-  const closeMenu = () => setIsOpen(false);
+  const links = useMemo(
+    () => [
+      { id: "About", label: "About" },
+      { id: "Skills", label: "Skills" },
+      { id: "Experience", label: "Experience" },
+      { id: "Projects", label: "Projects" },
+      { id: "Education", label: "Education" },
+      { id: "Contact", label: "Contact" },
+    ],
+    []
+  );
+
+  useEffect(() => {
+    document.body.style.overflow = isOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
+
+  const scrollToId = (id) => (e) => {
+    e.preventDefault();
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    setIsOpen(false);
+  };
 
   return (
     <>
       <Nav>
         <NavbarContainer>
           <NavLogo to="/">
-            <img src={logoImage} alt="Galaxy Icon" loading="lazy" />
+            <img src={logoImage} alt="Galaxy Icon" loading="lazy" decoding="async" />
             <span>Roshan</span>
           </NavLogo>
 
-          <MobileIcon
-            onClick={toggleMenu}
-            aria-label="Toggle navigation menu"
-            aria-expanded={isOpen}
-          >
+          <MobileIcon onClick={() => setIsOpen(true)} aria-label="Open navigation menu" aria-expanded={isOpen}>
             <MenuRounded />
           </MobileIcon>
 
           <NavItems>
-            <li>
-              <NavLink href="#About">About</NavLink>
-            </li>
-            <li>
-              <NavLink href="#Skills">Skills</NavLink>
-            </li>
-            <li>
-              <NavLink href="#Experience">Experience</NavLink>
-            </li>
-            <li>
-              <NavLink href="#Projects">Projects</NavLink>
-            </li>
-            <li>
-              <NavLink href="#Education">Education</NavLink>
-            </li>
+            {links.slice(0, 5).map((l) => (
+              <li key={l.id}>
+                <NavLink href={`#${l.id}`} onClick={scrollToId(l.id)}>
+                  {l.label}
+                </NavLink>
+              </li>
+            ))}
           </NavItems>
 
           <ButtonContainer>
-            <GithubButton
-              href={Bio.github}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <img src={githubIcon} alt="GitHub Icon" />
+            <GithubButton href={Bio.github} target="_blank" rel="noopener noreferrer">
+              <img src={githubIcon} alt="GitHub Icon" loading="lazy" decoding="async" />
               Github
             </GithubButton>
           </ButtonContainer>
         </NavbarContainer>
       </Nav>
 
-      {isOpen && (
-        <>
-          <MobileMenuOverlay $isOpen={isOpen} onClick={closeMenu} />
-          <MobileMenu $isOpen={isOpen}>
-            <MobileMenuHeader>
-              <h3>Navigation</h3>
-              <CloseButton
-                onClick={closeMenu}
-                aria-label="Close navigation menu"
-              >
-                <Close />
-              </CloseButton>
-            </MobileMenuHeader>
+      <MobileMenuOverlay $open={isOpen} onClick={() => setIsOpen(false)} />
+      <MobileMenu $open={isOpen} aria-hidden={!isOpen}>
+        <MobileMenuHeader>
+          <h3>Navigation</h3>
+          <CloseButton onClick={() => setIsOpen(false)} aria-label="Close navigation menu">
+            <Close />
+          </CloseButton>
+        </MobileMenuHeader>
 
-            <NavLink href="#About" onClick={closeMenu}>
-              About
-            </NavLink>
-            <NavLink href="#Skills" onClick={closeMenu}>
-              Skills
-            </NavLink>
-            <NavLink href="#Experience" onClick={closeMenu}>
-              Experience
-            </NavLink>
-            <NavLink href="#Projects" onClick={closeMenu}>
-              Projects
-            </NavLink>
-            <NavLink href="#Education" onClick={closeMenu}>
-              Education
-            </NavLink>
-            <GithubButton
-              href={Bio.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                background: `linear-gradient(135deg, ${theme.primary} 0%, #FF006E 100%)`,
-                marginTop: "12px",
-                fontSize: "13px",
-              }}
-            >
-              <img src={githubIcon} alt="GitHub Icon" />
-              Github Profile
-            </GithubButton>
-          </MobileMenu>
-        </>
-      )}
+        {links.map((l) => (
+          <MobileNavLink key={l.id} href={`#${l.id}`} onClick={scrollToId(l.id)}>
+            {l.label}
+          </MobileNavLink>
+        ))}
+
+        <GithubButton
+          href={Bio.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            background: `linear-gradient(135deg, ${theme.primary} 0%, #FF006E 100%)`,
+            marginTop: "12px",
+            fontSize: "13px",
+          }}
+        >
+          <img src={githubIcon} alt="GitHub Icon" loading="lazy" decoding="async" />
+          Github Profile
+        </GithubButton>
+      </MobileMenu>
     </>
   );
 };

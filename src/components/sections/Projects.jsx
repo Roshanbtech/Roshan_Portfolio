@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { projects } from "../../data/constants";
 import Meteors from "../canvas/Meteors";
 import { InteractiveGridPattern } from "../canvas/Grid";
+import ProjectCard from "../cards/ProjectCard";
+
 
 const glowPulse = keyframes`
   0%, 100% { box-shadow: 0 0 4px rgba(167, 112, 239, 0.4); }
@@ -17,8 +19,9 @@ const fadeInUp = keyframes`
 
 const float = keyframes`
   0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-20px) rotate(180deg); }
+  50% { transform: translateY(-8px) rotate(180deg); }
 `;
+
 
 const Container = styled.div`
   display: flex;
@@ -241,134 +244,13 @@ const CardContainer = styled.div`
   }
 `;
 
-const ProjectCard = styled.div`
-  width: 330px;
-  height: 490px;
-  background: ${({ theme }) => theme.card};
-  cursor: pointer;
-  border-radius: 10px;
-  box-shadow: 0 0 12px 4px rgba(0, 0, 0, 0.4);
-  overflow: hidden;
-  padding: 26px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  transition: all 0.5s ease-in-out;
-  
-  &:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 0 50px 4px rgba(0, 0, 0, 0.6);
-    filter: brightness(1.1);
-  }
-  
-  @media (max-width: 768px) {
-    width: 280px;
-    height: 460px;
-    padding: 20px 16px;
-  }
-`;
 
-const Image = styled.img`
-  width: 100%;
-  height: 180px;
-  background-color: ${({ theme }) => theme.white};
-  border-radius: 10px;
-  box-shadow: 0 0 16px 2px rgba(0, 0, 0, 0.3);
-  cursor: pointer;
-  transition: all 0.3s ease-in-out;
-  object-fit: cover;
-  
-  &:hover {
-    transform: scale(1.05);
-  }
-  
-  @media (max-width: 768px) {
-    height: 150px;
-  }
-`;
 
 const TitleContainer = styled.div`
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-`;
-
-const StackBadge = styled.span`
-  display: inline-flex;
-  align-items: center;
-  font-size: 10px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 10px;
-  background: linear-gradient(120deg, #a770ef 0%, #fd6e6a 100%);
-  color: #fff;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  flex-shrink: 0;
-  animation: ${glowPulse} 3s infinite;
-  
-  @media (max-width: 768px) {
-    font-size: 9px;
-    padding: 2px 6px;
-  }
-`;
-
-const Tags = styled.div`
-  width: 100%;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 4px;
-  max-height: 60px;
-  overflow-y: auto;
-  
-  &::-webkit-scrollbar {
-    width: 3px;
-  }
-  
-  &::-webkit-scrollbar-track {
-    background: ${({ theme }) => theme.text_primary + '10'};
-    border-radius: 2px;
-  }
-  
-  &::-webkit-scrollbar-thumb {
-    background: ${({ theme }) => theme.primary};
-    border-radius: 2px;
-  }
-`;
-
-const Tag = styled.span`
-  font-size: 12px;
-  font-weight: 400;
-  color: ${({ theme }) => theme.primary};
-  background-color: ${({ theme }) => theme.primary + '15'};
-  padding: 2px 8px;
-  border-radius: 10px;
-  white-space: nowrap;
-`;
-
-const Details = styled.div`
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 0px;
-  padding: 0px 2px;
-  flex: 1;
-  overflow: hidden;
-`;
-
-const ProjectTitle = styled.div`
-  font-size: 20px;
-  font-weight: 600;
-  color: ${({ theme }) => theme.text_secondary};
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  text-overflow: ellipsis;
-  line-height: 1.3;
 `;
 
 const Date = styled.div`
@@ -538,49 +420,6 @@ const categories = [
   { key: "mini", label: "Mini" }
 ];
 
-const ProjectCardComponent = ({ project }) => {
-  const handleImageClick = () => {
-    if (project.webapp) {
-      window.open(project.webapp, '_blank');
-    }
-  };
-
-  return (
-    <ProjectCard>
-      <Image 
-        src={project.image} 
-        alt={project.title}
-        onClick={handleImageClick}
-      />
-      <Tags>
-        {project.tags?.map((tag, index) => (
-          <Tag key={index}>{tag}</Tag>
-        ))}
-      </Tags>
-      <Details>
-        <TitleContainer>
-          <ProjectTitle>{project.title}</ProjectTitle>
-          {project.stack && <StackBadge>{project.stack}</StackBadge>}
-        </TitleContainer>
-        <Date>{project.date}</Date>
-        <Description>{project.description}</Description>
-        {project.member && (
-          <Members>
-            {project.member?.map((member, index) => (
-              <Avatar key={index} src={member.img} alt={member.name} />
-            ))}
-          </Members>
-        )}
-      </Details>
-      {project.github && (
-        <Button href={project.github} target="_blank" rel="noopener noreferrer">
-          View Code
-        </Button>
-      )}
-    </ProjectCard>
-  );
-};
-
 const Projects = () => {
   const [toggle, setToggle] = useState("all");
 
@@ -657,7 +496,7 @@ const Projects = () => {
                       variants={cardVariants}
                       layout
                     >
-                      <ProjectCardComponent project={project} />
+                      <ProjectCard project={project} />
                     </motion.div>
                   ))}
                 </motion.div>

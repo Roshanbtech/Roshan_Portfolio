@@ -9,13 +9,28 @@
 }
 
 body {
-  margin: 0; 
+  margin: 0;
   padding: 0;
   font-family: "Poppins", sans-serif;
 }
 
-body,html {
+/* Fix: anchor navigation with sticky navbar */
+section, [id] {
+  scroll-margin-top: 90px;
+}
+
+/* Safer: hide cursor only on desktop pointer devices */
+@media (pointer: fine) {
+  html, body {
     cursor: none !important;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Custom Scrollbar */
@@ -38,8 +53,8 @@ body,html {
   background: rgba(139, 69, 255, 0.8);
 }
 
-
-/* Backdrop Filter (Safari/Chrome) */
-::webkit-backdrop-filter {
-  fill: 3px saturate(106%);
+/* Optional utility class for blur glass */
+.glass {
+  backdrop-filter: blur(16px) saturate(120%);
+  -webkit-backdrop-filter: blur(16px) saturate(120%);
 }

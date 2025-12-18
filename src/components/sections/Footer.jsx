@@ -19,7 +19,8 @@ const FooterContainer = styled.div`
 
 const GridBG = styled.div`
   position: absolute;
-  top: 0; left: 0;
+  top: 0;
+  left: 0;
   width: 100vw;
   height: 100%;
   z-index: 0;
@@ -43,11 +44,15 @@ const Logo = styled.div`
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-family: "Space Grotesk", "Inter", sans-serif;
   font-weight: 700;
   font-size: 20px;
   color: ${({ theme }) => theme.primary};
-  background: linear-gradient(135deg, ${({ theme }) => theme.text_primary}, ${({ theme }) => theme.primary});
+  background: linear-gradient(
+    135deg,
+    ${({ theme }) => theme.text_primary},
+    ${({ theme }) => theme.primary}
+  );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -74,7 +79,7 @@ const Nav = styled.ul`
 `;
 
 const NavLink = styled.a`
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   color: ${({ theme }) => theme.text_primary}CC;
   text-decoration: none;
   font-size: 1.2rem;
@@ -108,12 +113,16 @@ const SocialMediaIcon = styled.a`
 
 const Copyright = styled.p`
   margin-top: 1.5rem;
-  font-family: 'Inter', sans-serif;
+  font-family: "Inter", sans-serif;
   font-size: 0.9rem;
   font-weight: 400;
   color: ${({ theme }) => theme.text_secondary}80;
   text-align: center;
 `;
+
+const gmailCompose = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+  Bio.mail
+)}`;
 
 const Footer = () => (
   <FooterContainer>
@@ -137,7 +146,12 @@ const Footer = () => (
         <NavLink href="#Education">Education</NavLink>
       </Nav>
       <SocialMediaIcons>
-        <SocialMediaIcon href={`mailto:${Bio.email}`} target="_blank">
+        <SocialMediaIcon
+          href={gmailCompose}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Email"
+        >
           <Email />
         </SocialMediaIcon>
         <SocialMediaIcon href={Bio.github} target="_blank">

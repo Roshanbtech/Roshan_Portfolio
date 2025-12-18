@@ -1,18 +1,10 @@
-import React, { useEffect, useState } from "react";
-import styled, { keyframes, css } from "styled-components";
+import React, { useEffect, useMemo, useState } from "react";
+import styled, { keyframes } from "styled-components";
 
 const meteorAnim = keyframes`
-  0% {
-    opacity: 1;
-    transform: rotate(var(--angle, 215deg)) translateX(0);
-  }
-  70% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: rotate(var(--angle, 215deg)) translateX(-500px);
-  }
+  0% { opacity: 1; transform: rotate(var(--angle, 215deg)) translateX(0); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--angle, 215deg)) translateX(-520px); }
 `;
 
 const MeteorSpan = styled.span`
@@ -29,69 +21,66 @@ const MeteorSpan = styled.span`
   animation-delay: ${({ $delay }) => $delay}s;
   top: ${({ $top }) => $top}%;
   left: ${({ $left }) => $left}px;
-  rotate: ${({ $angle }) => $angle || 215}deg;
 
   & > div {
-    pointer-events: none;
     position: absolute;
     top: 50%;
     left: 1px;
-    width: 48px;
+    width: 52px;
     height: 1px;
-    background: linear-gradient(
-      90deg,
-      ${({ $color }) => $color || "#9ca3af"},
-      transparent
-    );
+    background: linear-gradient(90deg, ${({ $color }) => $color || "#9ca3af"}, transparent);
     transform: translateY(-50%);
     border-radius: 2px;
     z-index: -1;
   }
 `;
 
-export const Meteors = ({
-  number = 20,
-  minDelay = 0.2,
-  maxDelay = 1.4,
-  minDuration = 3,
-  maxDuration = 7,
+export default function Meteors({
+  number = 7,
+  minDelay = 0.4,
+  maxDelay = 1.8,
+  minDuration = 3.5,
+  maxDuration = 7.5,
   angle = 215,
   color = "#9ca3af",
-}) => {
-  const [meteors, setMeteors] = useState([]);
+}) {
+  const [w, setW] = useState(0);
 
   useEffect(() => {
-    const meteorsArr = Array.from({ length: number }).map(() => ({
-      left: Math.floor(Math.random() * window.innerWidth),
-      top: Math.random() * 80 + 5, // 5% to 85% vertically
+    const update = () => setW(window.innerWidth || 0);
+    update();
+    window.addEventListener("resize", update, { passive: true });
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
+  const meteors = useMemo(() => {
+    if (!w) return [];
+    return Array.from({ length: number }).map((_, i) => ({
+      id: `${i}-${Math.random().toString(16).slice(2)}`,
+      left: Math.floor(Math.random() * w),
+      top: Math.random() * 80 + 5,
       delay: +(Math.random() * (maxDelay - minDelay) + minDelay).toFixed(2),
-      duration: +(
-        Math.random() * (maxDuration - minDuration) +
-        minDuration
-      ).toFixed(2),
+      duration: +(Math.random() * (maxDuration - minDuration) + minDuration).toFixed(2),
       angle,
       color,
     }));
-    setMeteors(meteorsArr);
-  }, [number, minDelay, maxDelay, minDuration, maxDuration, angle, color]);
+  }, [w, number, minDelay, maxDelay, minDuration, maxDuration, angle, color]);
 
   return (
     <>
-      {meteors.map((m, i) => (
+      {meteors.map((m) => (
         <MeteorSpan
-          key={i}
+          key={m.id}
           $left={m.left}
           $top={m.top}
           $delay={m.delay}
           $duration={m.duration}
-          $angle={m.angle}
           $color={m.color}
+          style={{ ["--angle"]: `${m.angle}deg` }}
         >
           <div />
         </MeteorSpan>
       ))}
     </>
   );
-};
-
-export default Meteors;
+}

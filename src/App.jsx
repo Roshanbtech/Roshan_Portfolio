@@ -1,24 +1,25 @@
-import React from 'react'
-import styled, { ThemeProvider } from 'styled-components';
-import { darkTheme } from './utils/Themes';
-import Navbar from './components/Navbar';
-import CustomPointer from './components/custom/CustomPointer';
-import { Router,BrowserRouter} from 'react-router-dom';
-import Hero from './components/sections/Hero';
-import Skills from './components/sections/Skills';
-import Experience from './components/sections/Experience';
-import Education from './components/sections/Education';
-import StarCanvas from './components/canvas/Stars';
-import Projects from './components/sections/Projects';
-import Contact from './components/sections/Contact';
-import Footer from './components/sections/Footer';
+import React, { useEffect, useState } from "react";
+import styled, { ThemeProvider } from "styled-components";
+import { darkTheme } from "./utils/Themes";
+import Navbar from "./components/Navbar";
+import CustomPointer from "./components/custom/CustomPointer";
+import { BrowserRouter } from "react-router-dom";
+import Hero from "./components/sections/Hero";
+import Skills from "./components/sections/Skills";
+import Experience from "./components/sections/Experience";
+import Education from "./components/sections/Education";
+import StarCanvas from "./components/canvas/StarsBackground";
+import Projects from "./components/sections/Projects";
+import Contact from "./components/sections/Contact";
+import Footer from "./components/sections/Footer";
+import AppLoader from "./components/common/AppLoader";
 
 const Body = styled.div`
-    background-color: ${({ theme }) => theme.bg};
-    color: ${({ theme }) => theme.text_primary};
-    width: 100%;
-    overflow-x: hidden;
-    position: relative;
+  background-color: ${({ theme }) => theme.bg};
+  color: ${({ theme }) => theme.text_primary};
+  width: 100%;
+  overflow-x: hidden;
+  position: relative;
 `;
 
 const Wrapper = styled.div`
@@ -38,11 +39,30 @@ const Wrapper = styled.div`
 `;
 
 const App = () => {
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    document.body.style.overflow = loading ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [loading]);
+
   return (
     <ThemeProvider theme={darkTheme}>
       <BrowserRouter>
+        {loading ? (
+          <AppLoader
+            fullText="Roshan Reji"
+            subtitle="Wanna know more about Roshan"
+            minDurationMs={1100}
+            onDone={() => setLoading(false)}
+          />
+        ) : null}
+
         <CustomPointer />
         <Navbar />
+
         <Body>
           <StarCanvas />
           <div>
@@ -61,7 +81,7 @@ const App = () => {
         </Body>
       </BrowserRouter>
     </ThemeProvider>
-  )
-}
+  );
+};
 
-export default App
+export default App;

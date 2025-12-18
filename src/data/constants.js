@@ -12,7 +12,7 @@ export const Bio = {
   resume:
     "https://drive.google.com/file/d/1X_uMEtP9YZ9Lbq81C8V5jnYUuoRuJdUW/view?usp=sharing",
   linkedin: "https://www.linkedin.com/in/roshan-reji-96951722b/",
-  // twitter: "",
+  mail: "roshanrejionwork1@gmail.com",
   insta: "https://www.instagram.com/roshanreji_1/",
   // facebook: "https://www.facebook.com/rishav.chanda.165/",
 };
@@ -237,7 +237,7 @@ export const skills = [
 export const experiences = [
   {
     id: 0,
-    img: "https://media.licdn.com/dms/image/v2/C4D0BAQEWqmtyVtZl7Q/company-logo_100_100/company-logo_100_100/0/1653839709668/brototype_logo?e=1755129600&v=beta&t=8_WL1r1NfEyLKzLj2C0fX9_30KoIScO-P9yyX7-7jEU",
+    img: "https://i.postimg.cc/ZR9VLV37/brototype-logo-(1).jpg",
     role: "MERN Stack Development",
     company: "Brototype",
     date: "Nov 2023 - Present",
@@ -261,7 +261,7 @@ export const experiences = [
     img: "https://i.postimg.cc/SN7HyXR1/xdy6a42f.png",
     role: "MERN Stack Development",
     company: "MainFlow Technologies",
-    date: "July 2025 - Present",
+    date: "July 2025 - Aug 2025",
     desc: "Build basic web applications using MERN stack.",
   }
 ];
@@ -269,9 +269,9 @@ export const experiences = [
 export const education = [
   {
     id: 0,
-    img: "https://media.licdn.com/dms/image/v2/C4D0BAQEWqmtyVtZl7Q/company-logo_100_100/company-logo_100_100/0/1653839709668/brototype_logo?e=1755129600&v=beta&t=8_WL1r1NfEyLKzLj2C0fX9_30KoIScO-P9yyX7-7jEU",
+    img: "https://i.postimg.cc/ZR9VLV37/brototype-logo-(1).jpg",
     school: "Brototype, Kerala",
-    date: "2024 - Present",
+    date: "2023 - Present",
     grade: "NA",
     desc: "Pursuing an intensive, project-based MERN Stack development program focused on real-world applications, clean architecture, and full-stack problem solving through hands-on learning.",
     degree: "Full Stack Web Development (MERN Stack)"
@@ -333,7 +333,7 @@ export const projects = [
   category: "major",
   stack: "Full Stack",
   github: "https://github.com/Roshanbtech/Healio", 
-  webapp: "https://healio-bapl.vercel.app/", 
+  webapp: "https://healio-r4rq.vercel.app/", 
 },
  {
   id: 1,
@@ -356,7 +356,7 @@ export const projects = [
   category: "major",
   stack: "Full Stack",
   github: "https://github.com/Roshanbtech/RMHUB",
-  webapp: "https://github.com/Roshanbtech/RMHUB"
+  webapp: "https://rmhub.onrender.com/"
 },
 {
   id: 2,
@@ -564,6 +564,72 @@ export const projects = [
   github: "https://github.com/Roshanbtech/teacher-management-app",
   webapp:"https://teacher-management-app-tau.vercel.app/"
 
+},
+{
+  id: 12,
+  title: "ARTICLY",
+  date: "Nov 2025 - Dec 2025",
+  description:
+    "A premium MERN platform delivering personalized article feeds with role-based dashboards, Cloudinary-powered media management, and a modern animated UI. Users discover content tailored to their interests, while admins manage users, categories, banners, and monitor platform health via an analytics-driven dashboard.",
+  image: "https://i.postimg.cc/m2f7pgBZ/Articly-Feed1.png",
+  tags: [
+    "React 19",
+    "TypeScript",
+    "Vite",
+    "React Router",
+    "Tailwind CSS",
+    "Zustand",
+    "React Query",
+    "React Hook Form",
+    "Zod",
+    "Axios",
+    "GSAP",
+    "Framer Motion",
+    "Recharts",
+    "Node.js",
+    "Express",
+    "MongoDB",
+    "Mongoose",
+    "JWT",
+    "Bcrypt",
+    "Multer",
+    "Cloudinary",
+    "Helmet",
+    "CORS",
+    "Rate Limit",
+    "XSS Clean",
+    "Mongo Sanitize"
+  ],
+  category: "major",
+  stack: "Full Stack",
+  github: "https://github.com/Roshanbtech/Articly",
+  webapp: "https://articly-frontend.vercel.app/"
+},
+{
+  id: 13,
+  title: "PayLoom",
+  date: "Aug 2025",
+  description:
+    "A full-stack payroll management system (MERN + Ant Design) with Admin and Employee roles. Admins create/update salary slips, manage employees, and approve/reject expense workflows with email notifications. Employees can submit expenses, view slips, and download INR-formatted PDFs.",
+  image: "https://i.postimg.cc/5NbDd1ST/payloom.png",
+  tags: [
+    "React",
+    "Ant Design",
+    "Node.js",
+    "Express",
+    "MongoDB",
+    "JWT Auth",
+    "Role-Based Access",
+    "Nodemailer",
+    "PDFKit",
+    "Responsive UI",
+    "Render",
+    "Vercel"
+  ],
+  category: "major",
+  stack: "Full Stack",
+  github: "https://github.com/Roshanbtech/PayLoom",
+  webapp: "https://pay-loom.vercel.app/"
 }
 
  

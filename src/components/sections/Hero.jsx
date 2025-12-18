@@ -11,16 +11,17 @@ import {
   headContentAnimation,
   headTextAnimation,
 } from "../../utils/motion";
-import StarCanvas from "../canvas/Stars";
+import StarCanvas from "../canvas/StarsCanvas";
 
 const glowPulse = keyframes`
   0%, 100% {
-    text-shadow: 0 0 20px rgba(139, 69, 255, 0.8), 0 0 40px rgba(139, 69, 255, 0.6);
+    text-shadow: 0 0 12px rgba(139,69,255,0.6);
   }
   50% {
-    text-shadow: 0 0 30px rgba(139, 69, 255, 1), 0 0 60px rgba(139, 69, 255, 0.8);
+    text-shadow: 0 0 18px rgba(139,69,255,0.9);
   }
 `;
+
 
 const fadeInUp = keyframes`
   from {
