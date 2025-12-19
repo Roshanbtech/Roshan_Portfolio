@@ -4,13 +4,13 @@ import { motion, useMotionValue, useSpring } from "framer-motion";
 
 const Cursor = styled(motion.div)`
   position: fixed;
-  top: 0; left: 0;
-  width: 20px; height: 20px;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
   pointer-events: none;
   z-index: 9999;
   mix-blend-mode: difference;
-  opacity: ${(props) => (props.visible ? 1 : 0)};
-  transition: opacity 0.18s;
   will-change: transform;
 `;
 
@@ -20,73 +20,95 @@ const SvgCircle = styled.svg`
   height: 20px;
 `;
 
-export const CustomPointer = () => {
-  const cursorVisible = useRef(true);
+const isInteractive = (el) => {
+  if (!el || el === document.documentElement) return false;
+  const tag = el.tagName;
+  if (tag === "A" || tag === "BUTTON" || tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (el.getAttribute?.("role") === "button") return true;
+  if (el.classList?.contains("cursor-pointer")) return true;
+  // If you use Tailwind
+  if (el.classList?.contains("cursor-pointer")) return true;
+  return false;
+};
+
+export default function CustomPointer() {
   const cursorX = useMotionValue(-100);
   const cursorY = useMotionValue(-100);
-  const springX = useSpring(cursorX, { stiffness: 450, damping: 36 });
-  const springY = useSpring(cursorY, { stiffness: 450, damping: 36 });
-  const [isPointer, setIsPointer] = useState(false);
 
-  useEffect(() => {
-    let raf = null;
-    const moveCursor = (e) => {
-      if (raf) cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        cursorVisible.current = true;
-        cursorX.set(e.clientX - 10);
-        cursorY.set(e.clientY - 10);
-      });
-    };
-
-    const handleMouseEnter = (e) => {
-      if (
-        e.target.tagName === "BUTTON" ||
-        e.target.tagName === "A" ||
-        e.target.getAttribute("role") === "button" ||
-        e.target.classList.contains("cursor-pointer")
-      ) {
-        setIsPointer(true);
-      }
-    };
-
-    const handleMouseLeave = () => setIsPointer(false);
-
-    document.addEventListener("mousemove", moveCursor);
-    document.body.addEventListener("mouseover", handleMouseEnter, true);
-    document.body.addEventListener("mouseout", handleMouseLeave, true);
-
-    const handleMouseOut = (e) => {
-      if (!e.relatedTarget && !e.toElement) {
-        cursorVisible.current = false;
-      }
-    };
-    document.addEventListener("mouseout", handleMouseOut);
-
-    return () => {
-      document.removeEventListener("mousemove", moveCursor);
-      document.body.removeEventListener("mouseover", handleMouseEnter, true);
-      document.body.removeEventListener("mouseout", handleMouseLeave, true);
-      document.removeEventListener("mouseout", handleMouseOut);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [cursorX, cursorY]);
+  // Slightly lower stiffness/damping can feel smoother on low-end devices
+  const springX = useSpring(cursorX, { stiffness: 380, damping: 34, mass: 0.6 });
+  const springY = useSpring(cursorY, { stiffness: 380, damping: 34, mass: 0.6 });
 
   const [showCursor, setShowCursor] = useState(true);
+  const [isPointer, setIsPointer] = useState(false);
+
+  // Refs to prevent expensive state churn
+  const rafRef = useRef(null);
+  const latestPos = useRef({ x: -100, y: -100 });
+  const visibleRef = useRef(true);
+  const pointerRef = useRef(false);
+
   useEffect(() => {
-    const handleTouch = () => setShowCursor(false);
-    window.addEventListener("touchstart", handleTouch);
-    return () => window.removeEventListener("touchstart", handleTouch);
+    const onTouchStart = () => setShowCursor(false);
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    return () => window.removeEventListener("touchstart", onTouchStart);
   }, []);
 
-  return showCursor ? (
+  useEffect(() => {
+    if (!showCursor) return;
+
+    const onPointerMove = (e) => {
+      visibleRef.current = true;
+      latestPos.current.x = e.clientX - 10;
+      latestPos.current.y = e.clientY - 10;
+
+      // Start a single RAF loop (don’t cancel/restart every time)
+      if (!rafRef.current) {
+        rafRef.current = requestAnimationFrame(() => {
+          rafRef.current = null;
+          cursorX.set(latestPos.current.x);
+          cursorY.set(latestPos.current.y);
+        });
+      }
+    };
+
+    const onPointerOver = (e) => {
+      const interactive = isInteractive(e.target);
+      if (interactive !== pointerRef.current) {
+        pointerRef.current = interactive;
+        setIsPointer(interactive); // only updates when it actually changes
+      }
+    };
+
+    const onPointerOutWindow = (e) => {
+      // Cursor leaves the document/window
+      if (!e.relatedTarget) {
+        visibleRef.current = false;
+      }
+    };
+
+    document.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("pointerover", onPointerOver, true);
+    document.addEventListener("mouseout", onPointerOutWindow);
+
+    return () => {
+      document.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointerover", onPointerOver, true);
+      document.removeEventListener("mouseout", onPointerOutWindow);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    };
+  }, [showCursor, cursorX, cursorY]);
+
+  if (!showCursor) return null;
+
+  return (
     <Cursor
-      visible={cursorVisible.current ? 1 : 0}
       style={{
         x: springX,
         y: springY,
         scale: isPointer ? 1.18 : 1,
-        transition: "background 0.2s, border 0.2s",
+        opacity: visibleRef.current ? 1 : 0,
       }}
     >
       <SvgCircle viewBox="0 0 20 20">
@@ -98,15 +120,8 @@ export const CustomPointer = () => {
           stroke={isPointer ? "#8b45ff" : "#fff"}
           strokeWidth="2"
         />
-        <circle
-          cx="10"
-          cy="10"
-          r="3"
-          fill={isPointer ? "#8b45ff" : "#fff"}
-        />
+        <circle cx="10" cy="10" r="3" fill={isPointer ? "#8b45ff" : "#fff"} />
       </SvgCircle>
     </Cursor>
-  ) : null;
-};
-
-export default CustomPointer;
+  );
+}

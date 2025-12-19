@@ -13,6 +13,7 @@ import Projects from "./components/sections/Projects";
 import Contact from "./components/sections/Contact";
 import Footer from "./components/sections/Footer";
 import AppLoader from "./components/common/AppLoader";
+import FloatingChat from "./components/chat/FloatingChat";
 
 const Body = styled.div`
   background-color: ${({ theme }) => theme.bg};
@@ -62,6 +63,7 @@ const App = () => {
 
         <CustomPointer />
         <Navbar />
+        <FloatingChat />
 
         <Body>
           <StarCanvas />
