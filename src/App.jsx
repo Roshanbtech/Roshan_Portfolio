@@ -14,6 +14,7 @@ import Contact from "./components/sections/Contact";
 import Footer from "./components/sections/Footer";
 import AppLoader from "./components/common/AppLoader";
 import FloatingChat from "./components/chat/FloatingChat";
+import AmbientAudio from "./components/common/AmbientAudio";
 
 const Body = styled.div`
   background-color: ${({ theme }) => theme.bg};
@@ -63,6 +64,7 @@ const App = () => {
 
         <CustomPointer />
         <Navbar />
+        <AmbientAudio />
         <FloatingChat />
 
         <Body>
