@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link as LinkR } from "react-router-dom";
 import styled, { keyframes, useTheme } from "styled-components";
+import { motion, useScroll, useSpring } from "framer-motion";
 import logoImage from "../images/galaxy.png";
 import githubIcon from "../images/github.png";
 import { Bio } from "../data/constants";
@@ -29,6 +30,7 @@ const slideUp = keyframes`
 const Nav = styled.nav`
   background: rgba(17, 25, 40, 0.85);
   backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   height: 80px;
   display: flex;
   align-items: center;
@@ -317,9 +319,27 @@ const MobileNavLink = styled.a`
   }
 `;
 
+const ScrollProgress = styled(motion.div)`
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2.5px;
+  transform-origin: 0% 50%;
+  background: linear-gradient(90deg, #8b45ff 0%, #ff006e 50%, #38bdf8 100%);
+  box-shadow: 0 0 12px rgba(139, 69, 255, 0.65);
+  pointer-events: none;
+`;
+
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const theme = useTheme();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 28,
+    restDelta: 0.001,
+  });
 
   const links = useMemo(
     () => [
@@ -378,6 +398,7 @@ const Navbar = () => {
             </GithubButton>
           </ButtonContainer>
         </NavbarContainer>
+        <ScrollProgress style={{ scaleX }} />
       </Nav>
 
       <MobileMenuOverlay $open={isOpen} onClick={() => setIsOpen(false)} />

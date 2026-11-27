@@ -1,15 +1,16 @@
-import React, { useMemo, useRef } from "react";
+/* eslint-disable react/no-unknown-property */
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Points, PointMaterial } from "@react-three/drei";
 import * as random from "maath/random/dist/maath-random.esm";
 
-const Stars = React.memo(function Stars() {
+const Stars = memo(function Stars() {
   const ref = useRef(null);
   const acc = useRef(0);
 
   const positions = useMemo(() => {
-    const NUM_POINTS = 2200;
-    return random.inSphere(new Float32Array(NUM_POINTS*3), { radius: 1.15 });
+    const NUM_POINTS = 1800;
+    return random.inSphere(new Float32Array(NUM_POINTS * 3), { radius: 1.15 });
   }, []);
 
   useFrame((_, delta) => {
@@ -39,16 +40,42 @@ const Stars = React.memo(function Stars() {
 });
 
 export default function StarsCanvas() {
+  const hostRef = useRef(null);
+  const [inView, setInView] = useState(true);
+  const [tabVisible, setTabVisible] = useState(
+    () => (typeof document === "undefined" ? true : !document.hidden)
+  );
   const dpr = useMemo(() => [1, 1.35], []);
 
+  useEffect(() => {
+    const onVis = () => setTabVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "150px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const active = inView && tabVisible;
+
   return (
-    <Canvas
-      camera={{ position: [0, 0, 1] }}
-      dpr={dpr}
-      frameloop="always"
-      gl={{ alpha: true, antialias: false, powerPreference: "high-performance" }}
-    >
-      <Stars />
-    </Canvas>
+    <div ref={hostRef} style={{ width: "100%", height: "100%" }}>
+      <Canvas
+        camera={{ position: [0, 0, 1] }}
+        dpr={dpr}
+        frameloop={active ? "always" : "never"}
+        gl={{ alpha: true, antialias: false, powerPreference: "high-performance" }}
+      >
+        <Stars />
+      </Canvas>
+    </div>
   );
 }

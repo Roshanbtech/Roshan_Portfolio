@@ -1,17 +1,21 @@
-import React, { useState, useEffect } from "react";
+/* eslint-disable react/prop-types */
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import styled, { keyframes } from "styled-components";
 
-const float = keyframes`
-  0%, 100% { opacity: 0.35; }
-  50% { opacity: 0.75; }
+const wavePulse = keyframes`
+  0%, 100% {
+    opacity: 0.25;
+    fill: transparent;
+  }
+  50% {
+    opacity: 0.85;
+    fill: rgba(139, 69, 255, 0.22);
+  }
 `;
 
 const GridSVG = styled.svg`
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   width: 100%;
   height: 100%;
   z-index: 0;
@@ -22,49 +26,64 @@ const GridSVG = styled.svg`
 const Square = styled.rect`
   stroke: ${({ theme }) => theme.primary || "#8b45ff"};
   stroke-width: 1.2;
-  fill: ${({ $isHovered, theme }) =>
-    $isHovered ? (theme.primary ? theme.primary + "55" : "#8b45ff55") : "transparent"};
-  transition: fill 0.4s, stroke 0.2s;
-  animation: ${float} ${({ $delay }) => 2 + $delay}s ease-in-out infinite;
+  fill: transparent;
+  animation: ${wavePulse} 3.6s ease-in-out infinite;
+  animation-delay: ${({ $delay }) => $delay}s;
+  animation-play-state: ${({ $running }) => ($running ? "running" : "paused")};
   will-change: opacity;
 `;
 
-export const InteractiveGridPattern = ({
+export const InteractiveGridPattern = memo(function InteractiveGridPattern({
   width = 32,
   height = 32,
-  squares = [24, 7], // [horizontal, vertical]
-}) => {
-  const [hovered, setHovered] = useState(null);
-  const [snakeIndex, setSnakeIndex] = useState(0);
+  squares = [24, 7],
+}) {
+  const svgRef = useRef(null);
+  const [inView, setInView] = useState(false);
   const [horizontal, vertical] = squares;
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setSnakeIndex((i) => (i + 1) % (horizontal * vertical));
-    }, 140); // wave speed
-    return () => clearInterval(interval);
-  }, [horizontal, vertical]);
+    const el = svgRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "120px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const cells = useMemo(() => {
+    const count = horizontal * vertical;
+    return Array.from({ length: count }, (_, idx) => {
+      const col = idx % horizontal;
+      const row = Math.floor(idx / horizontal);
+      return {
+        idx,
+        x: col * width,
+        y: row * height,
+        delay: +(((col + row) % 10) * 0.28).toFixed(2),
+      };
+    });
+  }, [horizontal, vertical, width, height]);
 
   return (
-    <GridSVG width="100%" height="100%">
-      {Array.from({ length: horizontal * vertical }).map((_, idx) => {
-        const x = (idx % horizontal) * width;
-        const y = Math.floor(idx / horizontal) * height;
-        return (
-          <Square
-            key={idx}
-            x={x}
-            y={y}
-            width={width}
-            height={height}
-            rx={6}
-            $isHovered={hovered === idx || Math.abs(idx - snakeIndex) < 9}
-            $delay={((x + y) % 7) * 0.13}
-            onMouseEnter={() => setHovered(idx)}
-            onMouseLeave={() => setHovered(null)}
-          />
-        );
-      })}
+    <GridSVG ref={svgRef} width="100%" height="100%" aria-hidden="true">
+      {cells.map((c) => (
+        <Square
+          key={c.idx}
+          x={c.x}
+          y={c.y}
+          width={width}
+          height={height}
+          rx={6}
+          $delay={c.delay}
+          $running={inView}
+        />
+      ))}
     </GridSVG>
   );
-};
+});

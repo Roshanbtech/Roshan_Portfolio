@@ -1,134 +1,215 @@
-import React, { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import styled, { keyframes } from "styled-components";
-import { Chat, Close, Send } from "@mui/icons-material";
+import { Close, Send, Terminal } from "@mui/icons-material";
 import { buildPortfolioContext } from "../../ai/portfolioContext";
 import { askAssistant } from "../../ai/chatClient";
+import VioletRangerCompanion from "../common/VioletRangerCompanion";
 
 const pop = keyframes`
-  0% { transform: translateY(8px); opacity: 0; }
-  100% { transform: translateY(0); opacity: 1; }
+  0% { transform: translateY(10px) scale(0.98); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
 `;
 
-const Launcher = styled.button`
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  z-index: 9999;
-  width: 54px;
-  height: 54px;
-  border-radius: 999px;
-  border: 1px solid ${({ theme }) => theme.primary + "55"};
-  background: linear-gradient(135deg, rgba(204,0,187,0.9), rgba(139,69,255,0.9));
-  color: white;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+const blink = keyframes`
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
 `;
 
 const Panel = styled.div`
   position: fixed;
   right: 18px;
-  bottom: 18px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   z-index: 10000;
-  width: min(420px, calc(100vw - 36px));
-  height: min(560px, calc(100vh - 120px));
-  border-radius: 18px;
+  width: min(460px, calc(100vw - 28px));
+  height: min(560px, calc(100dvh - 108px));
+  border-radius: 12px;
   overflow: hidden;
-  border: 1px solid ${({ theme }) => theme.primary + "44"};
-  background: rgba(12, 14, 26, 0.82);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(168, 85, 247, 0.42);
+  background: #0d101c;
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.72),
+    0 0 26px rgba(139, 69, 255, 0.2);
   animation: ${pop} 160ms ease-out;
+  font-family: "JetBrains Mono", "Fira Code", "Courier New", ui-monospace, SFMono-Regular, monospace;
 `;
 
-const Header = styled.div`
-  height: 54px;
+const TitleBar = styled.div`
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 12px;
-  border-bottom: 1px solid ${({ theme }) => theme.primary + "33"};
+  background: #161929;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  user-select: none;
 `;
 
-const Title = styled.div`
+const TrafficLights = styled.div`
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 800;
-  letter-spacing: 0.2px;
-  color: ${({ theme }) => theme.text_primary};
+  gap: 7px;
 `;
 
-const Badge = styled.span`
-  font-size: 12px;
+const Dot = styled.button`
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background: ${({ $bg }) => $bg};
+  opacity: 0.92;
+  &:hover {
+    opacity: 1;
+    filter: brightness(1.1);
+  }
+`;
+
+const TabBar = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+  letter-spacing: 0.3px;
+`;
+
+const StatusPill = styled.span`
+  font-size: 10.5px;
   font-weight: 700;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: rgba(139, 69, 255, 0.14);
-  border: 1px solid rgba(139, 69, 255, 0.22);
-  color: ${({ theme }) => theme.text_primary};
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: ${({ $busy }) => ($busy ? "rgba(250, 204, 21, 0.14)" : "rgba(74, 222, 128, 0.12)")};
+  border: 1px solid ${({ $busy }) => ($busy ? "rgba(250, 204, 21, 0.35)" : "rgba(74, 222, 128, 0.3)")};
+  color: ${({ $busy }) => ($busy ? "#fde047" : "#4ade80")};
 `;
 
 const IconBtn = styled.button`
   border: 0;
   background: transparent;
-  color: ${({ theme }) => theme.text_primary};
+  color: #94a3b8;
   cursor: pointer;
   display: grid;
   place-items: center;
+  padding: 4px;
+  border-radius: 6px;
+  &:hover {
+    color: #f8fafc;
+    background: rgba(255, 255, 255, 0.08);
+  }
+`;
+
+const SubBar = styled.div`
+  padding: 6px 12px;
+  font-size: 11px;
+  color: #64748b;
+  background: #111423;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 `;
 
 const Body = styled.div`
-  height: calc(100% - 54px - 64px);
-  padding: 12px;
-  overflow: auto;
+  position: relative;
+  flex: 1;
+  padding: 12px 14px;
+  overflow-y: auto;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    #0b0d17;
 `;
 
 const Line = styled.div`
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono";
-  font-size: 13px;
-  line-height: 1.6;
+  font-family: "JetBrains Mono", "Fira Code", "Courier New", ui-monospace, SFMono-Regular, monospace;
+  font-size: 12.5px;
+  line-height: 1.65;
   white-space: pre-wrap;
-  color: ${({ theme }) => theme.text_primary};
+  word-break: break-word;
+  color: ${({ $isUser }) => ($isUser ? "#f1f5f9" : "#d8b4fe")};
   margin-bottom: 10px;
 `;
 
-const Prefix = styled.span`
-  color: ${({ theme }) => theme.primary};
+const Prompt = styled.span`
+  color: ${({ $isUser }) => ($isUser ? "#4ade80" : "#a855f7")};
   font-weight: 700;
 `;
 
+const CursorBlock = styled.span`
+  display: inline-block;
+  width: 7px;
+  height: 13px;
+  vertical-align: middle;
+  margin-left: 4px;
+  background: #a855f7;
+  animation: ${blink} 1s step-end infinite;
+`;
+
 const Footer = styled.form`
-  height: 64px;
+  height: 54px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-top: 1px solid ${({ theme }) => theme.primary + "33"};
+  gap: 8px;
+  padding: 8px 12px;
+  background: #121526;
+  border-top: 1px solid rgba(168, 85, 247, 0.25);
+`;
+
+const ShellSign = styled.span`
+  color: #4ade80;
+  font-weight: 700;
+  font-size: 13px;
+  user-select: none;
 `;
 
 const Input = styled.input`
   flex: 1;
-  height: 44px;
-  border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.12);
-  background: rgba(255,255,255,0.05);
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
   outline: none;
-  padding: 0 12px;
-  color: ${({ theme }) => theme.text_primary};
+  padding: 0 10px;
+  font-family: "JetBrains Mono", "Fira Code", "Courier New", monospace;
+  font-size: 12.5px;
+  color: #f8fafc;
+
+  &::placeholder {
+    color: #64748b;
+  }
+
+  &:focus {
+    border-color: rgba(168, 85, 247, 0.55);
+  }
+
+  @media (max-width: 768px) {
+    font-size: 16px;
+  }
 `;
 
 const SendBtn = styled.button`
-  width: 46px;
-  height: 44px;
-  border-radius: 12px;
-  border: 1px solid ${({ theme }) => theme.primary + "55"};
-  background: rgba(139, 69, 255, 0.18);
-  color: ${({ theme }) => theme.text_primary};
+  width: 38px;
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  background: rgba(139, 69, 255, 0.2);
+  color: #e9d5ff;
   display: grid;
   place-items: center;
   cursor: pointer;
+
+  &:hover {
+    background: rgba(139, 69, 255, 0.35);
+  }
 `;
 
 export default function FloatingChat() {
@@ -168,50 +249,70 @@ export default function FloatingChat() {
     }
   };
 
-  if (!open) {
-    return (
-      <Launcher aria-label="Open chat" onClick={() => setOpen(true)}>
-        <Chat />
-      </Launcher>
-    );
-  }
-
   return (
-    <Panel role="dialog" aria-label="Portfolio assistant">
-      <Header>
-        <Title>
-          <Chat fontSize="small" />
-          Roshan Assistant <Badge>{busy ? "Thinking..." : "Online"}</Badge>
-        </Title>
-        <IconBtn aria-label="Close chat" onClick={() => setOpen(false)}>
-          <Close />
-        </IconBtn>
-      </Header>
+    <>
+      <VioletRangerCompanion chatOpen={open} onOpenChat={() => setOpen(true)} />
 
-      <Body ref={bodyRef}>
-        {log.map((l, i) => (
-          <Line key={i}>
-            <Prefix>{l.role === "user" ? "roshan@site:~$ " : "assistant> "}</Prefix>
-            {l.text}
-          </Line>
-        ))}
-        {busy ? (
-          <Line>
-            <Prefix>assistant&gt; </Prefix>…
-          </Line>
-        ) : null}
-      </Body>
+      {open ? (
+        <Panel role="dialog" aria-label="Portfolio terminal assistant">
+          <TitleBar>
+            <TrafficLights>
+              <Dot type="button" $bg="#ff5f56" aria-label="Close terminal" onClick={() => setOpen(false)} />
+              <Dot type="button" $bg="#ffbd2e" aria-label="Minimize terminal" onClick={() => setOpen(false)} />
+              <Dot type="button" $bg="#27c93f" aria-hidden="true" />
+            </TrafficLights>
 
-      <Footer onSubmit={onSend}>
-        <Input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="Ask about projects, stack, hiring, contact..."
-        />
-        <SendBtn type="submit" aria-label="Send">
-          <Send fontSize="small" />
-        </SendBtn>
-      </Footer>
-    </Panel>
+            <TabBar>
+              <Terminal style={{ fontSize: 14, color: "#a855f7" }} />
+              zsh — roshan-assistant
+            </TabBar>
+
+            <IconBtn aria-label="Close terminal" onClick={() => setOpen(false)}>
+              <Close fontSize="small" />
+            </IconBtn>
+          </TitleBar>
+
+          <SubBar>
+            <span>TERMINAL • PORTFOLIO SHELL</span>
+            <StatusPill $busy={busy}>{busy ? "RUNNING..." : "ONLINE"}</StatusPill>
+          </SubBar>
+
+          <Body ref={bodyRef}>
+            {log.map((l, i) => (
+              <Line key={i} $isUser={l.role === "user"}>
+                <Prompt $isUser={l.role === "user"}>
+                  {l.role === "user" ? "roshan@site:~$ " : "assistant> "}
+                </Prompt>
+                {l.text}
+              </Line>
+            ))}
+            {busy ? (
+              <Line $isUser={false}>
+                <Prompt $isUser={false}>assistant&gt; </Prompt>
+                processing
+                <CursorBlock />
+              </Line>
+            ) : (
+              <Line $isUser>
+                <Prompt $isUser>roshan@site:~$ </Prompt>
+                <CursorBlock />
+              </Line>
+            )}
+          </Body>
+
+          <Footer onSubmit={onSend}>
+            <ShellSign>$</ShellSign>
+            <Input
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="type a question and press Enter..."
+            />
+            <SendBtn type="submit" aria-label="Run command">
+              <Send fontSize="small" />
+            </SendBtn>
+          </Footer>
+        </Panel>
+      ) : null}
+    </>
   );
 }

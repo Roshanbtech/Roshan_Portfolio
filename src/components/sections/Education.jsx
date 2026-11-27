@@ -1,13 +1,14 @@
-import React from "react";
+import { Suspense, lazy } from "react";
 import { VerticalTimeline } from "react-vertical-timeline-component";
 import "react-vertical-timeline-component/style.min.css";
 import styled, { keyframes } from "styled-components";
 import { motion } from "framer-motion";
 import { education } from "../../data/constants";
 import EducationCard from "../cards/EducationCard";
-import EarthCanvas from "../canvas/Earth";
-import { InteractiveGridPattern }from "../canvas/Grid";
+import { InteractiveGridPattern } from "../canvas/Grid";
 import Meteors from "../canvas/Meteors";
+
+const EarthCanvas = lazy(() => import("../canvas/Earth"));
 
 // Animations
 const fadeInUp = keyframes`
@@ -70,7 +71,7 @@ const Wrapper = styled.div`
   }
 `;
 
-const Title = styled.div`
+const Title = styled.h2`
   font-family: 'Space Grotesk', 'Inter', sans-serif;
   font-weight: 800;
   font-size: clamp(2.5rem, 5vw, 3.5rem);
@@ -175,7 +176,8 @@ const Education = () => {
         variants={containerVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.1 }}
+        viewport={{ once: true, amount: "some" }}
+        style={{ width: "100%", display: "flex", justifyContent: "center" }}
       >
         <Wrapper>
           <motion.div variants={itemVariants}>
@@ -200,7 +202,9 @@ const Education = () => {
 
           <motion.div variants={itemVariants}>
             <EarthContainer>
-              <EarthCanvas />
+              <Suspense fallback={null}>
+                <EarthCanvas />
+              </Suspense>
             </EarthContainer>
           </motion.div>
         </Wrapper>

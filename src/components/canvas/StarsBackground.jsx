@@ -1,11 +1,12 @@
-import React, { Suspense, useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import Meteors from "./Meteors";
-import StarsCanvas from "./StarsCanvas";
+
+const StarsCanvas = lazy(() => import("./StarsCanvas"));
 
 const Wrapper = styled.div`
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -25,63 +26,45 @@ const useIsMobile = (breakpoint = 800) => {
   return isMobile;
 };
 
-const useDeferredMount = (delayMs = 600) => {
-  const [ready, setReady] = useState(false);
+export default function StarsBackground() {
+  const wrapperRef = useRef(null);
+  const isMobile = useIsMobile(800);
+  const [inView, setInView] = useState(false);
+  const [pageVisible, setPageVisible] = useState(
+    () => (typeof document === "undefined" ? true : !document.hidden)
+  );
 
   useEffect(() => {
-    let timerId = null;
-    let idleId = null;
-
-    const start = () => {
-      timerId = window.setTimeout(() => setReady(true), delayMs);
-    };
-
-    if ("requestIdleCallback" in window) {
-      idleId = window.requestIdleCallback(start, { timeout: 1500 });
-      return () => {
-        if (idleId) window.cancelIdleCallback(idleId);
-        if (timerId) window.clearTimeout(timerId);
-      };
-    }
-
-    start();
-    return () => {
-      if (timerId) window.clearTimeout(timerId);
-    };
-  }, [delayMs]);
-
-  return ready;
-};
-
-const usePageVisible = () => {
-  const [visible, setVisible] = useState(true);
-
-  useEffect(() => {
-    const onChange = () => setVisible(!document.hidden);
-    onChange();
+    const onChange = () => setPageVisible(!document.hidden);
     document.addEventListener("visibilitychange", onChange);
     return () => document.removeEventListener("visibilitychange", onChange);
   }, []);
 
-  return visible;
-};
-
-export default function StarsBackground() {
-  const isMobile = useIsMobile(800);
-  const deferred = useDeferredMount(600);
-  const pageVisible = usePageVisible();
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "220px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   if (isMobile) {
     return (
-      <Wrapper>
-        <Meteors number={7} color="#8b45ff" angle={220} />
+      <Wrapper ref={wrapperRef}>
+        {inView ? <Meteors number={6} color="#8b45ff" angle={220} /> : null}
       </Wrapper>
     );
   }
 
   return (
-    <Wrapper>
-      {deferred && pageVisible ? (
+    <Wrapper ref={wrapperRef}>
+      {inView && pageVisible ? (
         <Suspense fallback={null}>
           <StarsCanvas />
         </Suspense>

@@ -1,4 +1,4 @@
-import React from "react";
+/* eslint-disable react/prop-types */
 import styled, { keyframes } from "styled-components";
 
 const glowPulse = keyframes`
@@ -7,25 +7,27 @@ const glowPulse = keyframes`
 `;
 
 const Card = styled.div`
-  width: 330px;
-  height: 490px;
+  width: 100%;
+  max-width: 360px;
+  min-height: 460px;
+  height: 100%;
   background: ${({ theme }) => theme.card};
   cursor: pointer;
-  border-radius: 10px;
+  border-radius: 12px;
   box-shadow: 0 0 12px 4px rgba(0, 0, 0, 0.4);
   overflow: hidden;
-  padding: 26px 20px;
+  padding: 22px 18px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  transition: transform 0.35s ease, box-shadow 0.35s ease, filter 0.35s ease;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, filter 0.3s ease;
   position: relative;
 
   &::before {
     content: "";
     position: absolute;
     inset: -1px;
-    border-radius: 11px;
+    border-radius: 13px;
     padding: 1px;
     background: linear-gradient(135deg, #a770ef 0%, #fd6e6a 50%, #a770ef 100%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -37,21 +39,21 @@ const Card = styled.div`
   }
 
   &:hover {
-    transform: translateY(-10px);
+    transform: translateY(-8px);
     box-shadow:
-      0 0 50px 4px rgba(0, 0, 0, 0.6),
+      0 0 40px 4px rgba(0, 0, 0, 0.55),
       0 0 18px rgba(167, 112, 239, 0.28);
-    filter: brightness(1.08);
+    filter: brightness(1.06);
   }
 
   &:hover::before {
     opacity: 1;
   }
 
-  @media (max-width: 768px) {
-    width: 280px;
-    height: 460px;
-    padding: 20px 16px;
+  @media (max-width: 640px) {
+    max-width: 100%;
+    min-height: 420px;
+    padding: 18px 16px;
   }
 `;
 
@@ -232,7 +234,12 @@ const Button = styled.a`
   text-decoration: none;
   text-align: center;
 
-  ${Card}:hover & {
+  ${Card}:hover &,
+  ${Card}:focus-within & {
+    display: block;
+  }
+
+  @media (hover: none), (max-width: 768px) {
     display: block;
   }
 `;

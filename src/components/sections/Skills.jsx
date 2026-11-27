@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
+/* eslint-disable react/prop-types */
+import { useEffect, useMemo, useState, memo } from "react";
 import styled, { keyframes } from "styled-components";
+import { motion } from "framer-motion";
 import { Tilt } from "react-tilt";
 import { skills } from "../../data/constants";
 import Meteors from "../canvas/Meteors";
@@ -25,6 +27,7 @@ const Container = styled.section`
   padding: 80px 30px;
   overflow: hidden;
   min-height: 100vh;
+  min-height: 100dvh;
 
   @media (max-width: 960px) {
     padding: 66px 16px;
@@ -82,7 +85,7 @@ const Wrapper = styled.div`
   z-index: 2;
 `;
 
-const Title = styled.div`
+const Title = styled.h2`
   font-family: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 800;
   font-size: clamp(2.5rem, 5vw, 3.5rem);
@@ -325,8 +328,8 @@ const useIsMobile = (breakpoint = 900) => {
   return isMobile;
 };
 
-const SkillCardBlock = React.memo(function SkillCardBlock({ skill, index, tiltOptions, useTilt }) {
-  const content = (
+const SkillCardBlock = memo(function SkillCardBlock({ skill, index, tiltOptions, useTilt }) {
+  const cardBody = (
     <SkillCard style={{ "--index": index }}>
       {skill.bgGif ? <GifBackground bg={skill.bgGif} /> : null}
       <CardOverlay />
@@ -342,9 +345,17 @@ const SkillCardBlock = React.memo(function SkillCardBlock({ skill, index, tiltOp
     </SkillCard>
   );
 
-  if (!useTilt) return content;
-
-  return <Tilt options={tiltOptions}>{content}</Tilt>;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.45, delay: Math.min(index * 0.06, 0.3), ease: "easeOut" }}
+      style={{ height: "100%" }}
+    >
+      {useTilt ? <Tilt options={tiltOptions}>{cardBody}</Tilt> : cardBody}
+    </motion.div>
+  );
 });
 
 const Skills = () => {

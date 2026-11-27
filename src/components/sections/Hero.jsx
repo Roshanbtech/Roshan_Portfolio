@@ -1,8 +1,8 @@
-import React from "react";
+import { Suspense, lazy } from "react";
 import styled, { keyframes } from "styled-components";
 import { Bio } from "../../data/constants";
 import Typewriter from "typewriter-effect";
-import HeroImg from "../../images/newP1.png";
+import HeroImg from "../../images/hero-portrait.png";
 import HeroBgAnimation from "../HeroBgAnimation";
 import { Tilt } from "react-tilt";
 import { motion } from "framer-motion";
@@ -11,7 +11,8 @@ import {
   headContentAnimation,
   headTextAnimation,
 } from "../../utils/motion";
-import StarCanvas from "../canvas/StarsCanvas";
+
+const StarCanvas = lazy(() => import("../canvas/StarsCanvas"));
 
 const glowPulse = keyframes`
   0%, 100% {
@@ -41,6 +42,7 @@ const HeroContainer = styled.div`
   padding: 80px 30px;
   z-index: 1;
   min-height: 100vh;
+  min-height: 100dvh;
 
   @media (max-width: 960px) {
     padding: 66px 16px;
@@ -98,7 +100,7 @@ const HeroRightContainer = styled.div`
   }
 `;
 
-const Title = styled.div`
+const Title = styled.h1`
   font-family: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   font-weight: 800;
   font-size: clamp(2.5rem, 5vw, 3.5rem);
@@ -240,44 +242,158 @@ const ResumeButton = styled.a`
   animation: ${fadeInUp} 0.8s ease-out 0.6s both;
 `;
 
+const pulseDot = keyframes`
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.65; }
+`;
+
 const ImageContainer = styled.div`
   position: relative;
   animation: ${fadeInUp} 0.8s ease-out 0.3s both;
-  
+
   &::before {
     content: '';
     position: absolute;
-    top: -10px;
-    left: -10px;
-    right: -10px;
-    bottom: -10px;
-    background: linear-gradient(45deg, ${({ theme }) => theme.primary}, transparent, ${({ theme }) => theme.primary});
-    border-radius: 50%;
+    inset: -18px;
+    background: radial-gradient(
+      circle at 50% 45%,
+      rgba(139, 69, 255, 0.36) 0%,
+      rgba(255, 0, 110, 0.16) 45%,
+      transparent 72%
+    );
+    filter: blur(20px);
+    border-radius: 36px;
     z-index: -1;
-    opacity: 0.7;
-    animation: ${glowPulse} 3s ease-in-out infinite;
+    animation: ${glowPulse} 4s ease-in-out infinite;
+  }
+`;
+
+const PortraitStage = styled.div`
+  position: relative;
+  width: 360px;
+  height: 368px;
+  border-radius: 30px;
+  overflow: hidden;
+  border: 1.5px solid rgba(139, 69, 255, 0.48);
+  background:
+    radial-gradient(circle at 55% 28%, rgba(139, 69, 255, 0.34), transparent 58%),
+    radial-gradient(circle at 22% 80%, rgba(255, 0, 110, 0.16), transparent 55%),
+    linear-gradient(160deg, rgba(23, 25, 48, 0.92) 0%, rgba(10, 12, 26, 0.96) 100%);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(circle at 50% 45%, black 35%, transparent 80%);
+    pointer-events: none;
+  }
+
+  @media (max-width: 640px) {
+    width: 276px;
+    height: 286px;
+    border-radius: 24px;
   }
 `;
 
 const Img = styled.img`
-  border-radius: 50%;
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
-  max-width: 400px;
-  max-height: 400px;
-  object-fit: cover;
-  border: 3px solid ${({ theme }) => theme.primary};
-  transition: all 0.4s ease;
-  
-  &:hover {
-    transform: scale(1.05);
-    border-color: ${({ theme }) => theme.text_primary};
+  padding-top: 10px;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.6));
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+
+  ${PortraitStage}:hover & {
+    transform: scale(1.035) translateY(-4px);
   }
+`;
+
+const StatusPill = styled.div`
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(12, 14, 28, 0.72);
+  border: 1px solid rgba(139, 69, 255, 0.45);
+  backdrop-filter: blur(10px);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: ${({ theme }) => theme.text_primary};
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+
+  &::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+    animation: ${pulseDot} 2s ease-in-out infinite;
+  }
+`;
+
+const BottomOverlay = styled.div`
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 36px 16px 14px;
+  background: linear-gradient(to top, rgba(9, 11, 24, 0.96) 28%, rgba(9, 11, 24, 0.55) 70%, transparent 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 
   @media (max-width: 640px) {
-    max-width: 280px;
-    max-height: 280px;
+    padding: 28px 12px 12px;
   }
+`;
+
+const PortraitMeta = styled.div`
+  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: ${({ theme }) => theme.text_primary};
+  line-height: 1.25;
+
+  span {
+    display: block;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    color: ${({ theme }) => theme.text_secondary};
+  }
+`;
+
+const StackChip = styled.div`
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(139, 69, 255, 0.2);
+  border: 1px solid rgba(139, 69, 255, 0.45);
+  color: ${({ theme }) => theme.text_primary};
+  white-space: nowrap;
 `;
 
 const HeroBg = styled.div`
@@ -345,7 +461,9 @@ const Hero = () => {
     <div id="About">
       <HeroContainer>
         <HeroBg>
-          <StarCanvas />
+          <Suspense fallback={null}>
+            <StarCanvas />
+          </Suspense>
           <HeroBgAnimation />
           <FloatingElements />
         </HeroBg>
@@ -387,12 +505,22 @@ const Hero = () => {
                 <ImageContainer>
                   <Tilt
                     options={{
-                      max: 15,
-                      scale: 1.05,
+                      max: 12,
+                      scale: 1.03,
                       speed: 400,
                     }}
                   >
-                    <Img src={HeroImg} alt={Bio.name} loading="lazy" />
+                    <PortraitStage>
+                      <StatusPill>SDET • Full Stack</StatusPill>
+                      <Img src={HeroImg} alt={Bio.name} decoding="async" fetchPriority="high" />
+                      <BottomOverlay>
+                        <PortraitMeta>
+                          Experion Technologies
+                          <span>Associate Software Quality Engineer</span>
+                        </PortraitMeta>
+                        <StackChip>Playwright • MERN</StackChip>
+                      </BottomOverlay>
+                    </PortraitStage>
                   </Tilt>
                 </ImageContainer>
               </motion.div>

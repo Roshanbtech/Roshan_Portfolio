@@ -154,10 +154,10 @@ const Footer = () => (
         >
           <Email />
         </SocialMediaIcon>
-        <SocialMediaIcon href={Bio.github} target="_blank">
+        <SocialMediaIcon href={Bio.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
           <GitHub />
         </SocialMediaIcon>
-        <SocialMediaIcon href={Bio.linkedin} target="_blank">
+        <SocialMediaIcon href={Bio.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
           <LinkedIn />
         </SocialMediaIcon>
         <SocialMediaIcon href={Bio.insta} target="_blank">

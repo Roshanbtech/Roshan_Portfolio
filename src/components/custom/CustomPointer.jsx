@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
@@ -39,7 +39,12 @@ export default function CustomPointer() {
   const springX = useSpring(cursorX, { stiffness: 380, damping: 34, mass: 0.6 });
   const springY = useSpring(cursorY, { stiffness: 380, damping: 34, mass: 0.6 });
 
-  const [showCursor, setShowCursor] = useState(true);
+  const [showCursor, setShowCursor] = useState(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return finePointer && !reduceMotion;
+  });
   const [isPointer, setIsPointer] = useState(false);
 
   // Refs to prevent expensive state churn

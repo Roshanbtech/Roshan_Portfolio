@@ -101,7 +101,7 @@ const Wrapper = styled.div`
   gap: 12px;
 `;
 
-const Title = styled.div`
+const Title = styled.h2`
   font-weight: 800;
   font-size: clamp(2.5rem, 5vw, 3.5rem);
   text-align: center;
@@ -184,7 +184,8 @@ const Experience = () => {
         variants={containerVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.1 }}
+        viewport={{ once: true, amount: "some" }}
+        style={{ width: "100%", display: "flex", justifyContent: "center" }}
       >
         <Wrapper>
           <motion.div variants={itemVariants}>

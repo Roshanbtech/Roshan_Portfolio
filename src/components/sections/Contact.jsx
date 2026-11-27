@@ -1,27 +1,8 @@
-import React, { useState } from "react";
-import styled, { keyframes } from "styled-components";
+import { useState } from "react";
+import styled from "styled-components";
 import { motion } from "framer-motion";
+import { Send } from "@mui/icons-material";
 import StarCanvas from "../canvas/StarsBackground";
-
-const fadeInUp = keyframes`
-  from { opacity: 0; transform: translateY(30px); }
-  to { opacity: 1; transform: translateY(0); }
-`;
-
-const float = keyframes`
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-20px) rotate(180deg); }
-`;
-
-const glowPulse = keyframes`
-  0%, 100% { text-shadow: 0 0 20px rgba(139, 69, 255, 0.6); }
-  50% { text-shadow: 0 0 30px rgba(139, 69, 255, 0.9); }
-`;
-
-const shimmer = keyframes`
-  0% { background-position: -200px 0; }
-  100% { background-position: calc(200px + 100%) 0; }
-`;
 
 const Container = styled.section`
   display: flex;
@@ -29,12 +10,18 @@ const Container = styled.section`
   justify-content: center;
   position: relative;
   align-items: center;
-  padding: 80px 30px;
+  width: 100%;
+  padding: 80px 20px;
   min-height: 100vh;
+  min-height: 100dvh;
   overflow: hidden;
 
-  @media (max-width: 960px) {
-    padding: 60px 16px;
+  @media (max-width: 768px) {
+    padding: 56px 14px;
+  }
+
+  @media (max-width: 380px) {
+    padding: 44px 10px;
   }
 
   &::before,
@@ -42,26 +29,25 @@ const Container = styled.section`
     content: "";
     position: absolute;
     border-radius: 50%;
-    background: linear-gradient(45deg, ${({ theme }) => theme.primary}30, transparent);
-    animation: ${float} 8s ease-in-out infinite;
+    filter: blur(45px);
     pointer-events: none;
     z-index: 1;
   }
 
   &::before {
-    width: 300px;
-    height: 300px;
+    width: 280px;
+    height: 280px;
     top: 15%;
-    left: 5%;
-    animation-delay: 0s;
+    left: -40px;
+    background: radial-gradient(circle, rgba(139, 69, 255, 0.26), transparent 70%);
   }
 
   &::after {
-    width: 200px;
-    height: 200px;
-    bottom: 20%;
-    right: 8%;
-    animation-delay: -4s;
+    width: 240px;
+    height: 240px;
+    bottom: 12%;
+    right: -40px;
+    background: radial-gradient(circle, rgba(255, 0, 110, 0.18), transparent 70%);
   }
 `;
 
@@ -77,202 +63,183 @@ const SectionStars = styled.div`
     width: 100% !important;
     height: 100% !important;
   }
-
-  canvas {
-    width: 100% !important;
-    height: 100% !important;
-    display: block;
-  }
 `;
 
 const Wrapper = styled.div`
   position: relative;
   display: flex;
-  justify-content: space-between;
   align-items: center;
   flex-direction: column;
   width: 100%;
-  max-width: 1100px;
+  max-width: 680px;
+  min-width: 0;
   gap: 12px;
   z-index: 2;
-
-  @media (max-width: 960px) {
-    flex-direction: column;
-  }
 `;
 
-const Title = styled.div`
+const Title = styled.h2`
   font-family: "Space Grotesk", "Inter", sans-serif;
   font-weight: 800;
-  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  font-size: clamp(2.1rem, 5vw, 3.4rem);
   text-align: center;
   line-height: 1.2;
   letter-spacing: -0.02em;
-  margin-top: 20px;
   background: linear-gradient(135deg, ${({ theme }) => theme.text_primary}, ${({ theme }) => theme.primary});
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  animation: ${fadeInUp} 0.8s ease-out, ${glowPulse} 4s ease-in-out infinite;
-
-  @media (max-width: 768px) {
-    margin-top: 12px;
-  }
 `;
 
-const Desc = styled.div`
+const Desc = styled.p`
   font-family: "Inter", sans-serif;
-  font-size: clamp(1rem, 2vw, 1.2rem);
+  font-size: clamp(0.95rem, 2vw, 1.15rem);
   text-align: center;
-  font-weight: 400;
   line-height: 1.6;
   color: ${({ theme }) => theme.text_primary}CC;
-  max-width: 650px;
-  margin-bottom: 40px;
-  animation: ${fadeInUp} 0.8s ease-out 0.2s both;
-
-  @media (max-width: 768px) {
-    margin-bottom: 30px;
-  }
+  max-width: 580px;
+  margin-bottom: 20px;
 `;
 
 const ContactForm = styled(motion.form)`
-  width: 95%;
-  max-width: 650px;
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  background: ${({ theme }) => theme.card}DD;
-  backdrop-filter: blur(16px);
-  border: 1px solid ${({ theme }) => theme.primary}30;
-  padding: 40px;
-  border-radius: 20px;
+  gap: 16px;
+  padding: 34px 30px;
+  border-radius: 24px;
+  background: linear-gradient(155deg, rgba(22, 27, 50, 0.56), rgba(11, 14, 28, 0.72));
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(168, 85, 247, 0.34);
   box-shadow:
-    0 20px 40px rgba(0, 0, 0, 0.1),
-    0 0 30px ${({ theme }) => theme.primary}20,
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  margin-top: 28px;
-  gap: 20px;
-  position: relative;
-  overflow: hidden;
+    0 24px 60px rgba(0, 0, 0, 0.48),
+    0 0 28px rgba(139, 69, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
 
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -200px;
-    width: 200px;
-    height: 100%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      ${({ theme }) => theme.primary}20,
-      transparent
-    );
-    animation: ${shimmer} 3s ease-in-out infinite;
+  @media (max-width: 600px) {
+    padding: 24px 18px;
+    border-radius: 20px;
+    gap: 14px;
   }
 
-  @media (max-width: 768px) {
-    padding: 30px 20px;
+  @media (max-width: 380px) {
+    padding: 20px 14px;
+    border-radius: 18px;
   }
 `;
 
-const ContactTitle = styled.div`
+const ContactTitle = styled.h3`
   font-family: "Space Grotesk", sans-serif;
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  margin-bottom: 8px;
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
   font-weight: 700;
-  color: ${({ theme }) => theme.text_primary};
   text-align: center;
+  margin-bottom: 4px;
   background: linear-gradient(135deg, ${({ theme }) => theme.text_primary}, ${({ theme }) => theme.primary});
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 `;
 
-const FormGroup = styled(motion.div)`
+const FormGroup = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  position: relative;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
 `;
 
 const Label = styled.label`
   font-family: "Inter", sans-serif;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  color: ${({ theme }) => theme.text_primary}CC;
-  margin-left: 4px;
+  color: ${({ theme }) => theme.text_primary}D9;
+  margin-left: 2px;
+`;
+
+const glassField = `
+  width: 100%;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  outline: none;
+  font-family: "Inter", sans-serif;
+  font-size: 15px;
+  border-radius: 14px;
+  padding: 13px 15px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+
+  &:focus {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(168, 85, 247, 0.78);
+    box-shadow: 0 0 0 3px rgba(139, 69, 255, 0.22);
+  }
+
+  @media (max-width: 768px) {
+    font-size: 16px;
+    padding: 12px 14px;
+  }
 `;
 
 const ContactInput = styled.input`
-  width: 100%;
-  background: ${({ theme }) => theme.bg}80;
-  backdrop-filter: blur(10px);
-  border: 2px solid ${({ theme }) => theme.text_secondary}30;
-  outline: none;
-  font-family: "Inter", sans-serif;
-  font-size: 16px;
+  ${glassField}
   color: ${({ theme }) => theme.text_primary};
-  border-radius: 12px;
-  padding: 16px 20px;
 
   &::placeholder {
-    color: ${({ theme }) => theme.text_secondary}80;
+    color: ${({ theme }) => theme.text_secondary}85;
   }
 `;
 
 const ContactInputMessage = styled.textarea`
-  width: 100%;
-  background: ${({ theme }) => theme.bg}80;
-  backdrop-filter: blur(10px);
-  border: 2px solid ${({ theme }) => theme.text_secondary}30;
-  outline: none;
-  font-family: "Inter", sans-serif;
-  font-size: 16px;
+  ${glassField}
   color: ${({ theme }) => theme.text_primary};
-  border-radius: 12px;
-  padding: 16px 20px;
-  min-height: 120px;
+  min-height: 118px;
   resize: vertical;
 
   &::placeholder {
-    color: ${({ theme }) => theme.text_secondary}80;
+    color: ${({ theme }) => theme.text_secondary}85;
   }
 `;
 
 const ContactButton = styled(motion.button)`
   width: 100%;
-  background: linear-gradient(135deg, ${({ theme }) => theme.primary}, ${({ theme }) => theme.primary}CC);
+  background: linear-gradient(135deg, #8b45ff 0%, #ff006e 100%);
   color: white;
-  border: none;
-  padding: 18px 24px;
-  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 14px 20px;
+  border-radius: 14px;
   font-family: "Space Grotesk", sans-serif;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
   cursor: pointer;
-  position: relative;
-  margin-top: 8px;
-
-  &:hover {
-    transform: translateY(-2px);
-  }
+  margin-top: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 12px 28px rgba(139, 69, 255, 0.32);
 
   &:disabled {
-    opacity: 0.7;
+    opacity: 0.65;
     cursor: not-allowed;
   }
 `;
 
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { duration: 0.6, staggerChildren: 0.1 } },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
-};
+const StatusMessage = styled.p`
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+  background: ${({ $ok }) => ($ok ? "rgba(34, 197, 94, 0.14)" : "rgba(239, 68, 68, 0.14)")};
+  border: 1px solid ${({ $ok }) => ($ok ? "rgba(34, 197, 94, 0.4)" : "rgba(239, 68, 68, 0.4)")};
+  color: ${({ $ok }) => ($ok ? "#86efac" : "#fca5a5")};
+`;
 
 const Contact = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -314,76 +281,62 @@ const Contact = () => {
         <StarCanvas />
       </SectionStars>
 
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.1 }}
-      >
-        <Wrapper>
-          <motion.div variants={itemVariants}>
-            <Title>Get In Touch</Title>
-          </motion.div>
+      <Wrapper>
+        <Title>Get In Touch</Title>
+        <Desc>
+          Have a question or want to work together? Send me a message and I&apos;ll respond as soon as possible!
+        </Desc>
 
-          <motion.div variants={itemVariants}>
-            <Desc>
-              Have a question or want to work together? I'd love to hear from you. Send me a message
-              and I'll respond as soon as possible!
-            </Desc>
-          </motion.div>
+        <ContactForm
+          name="contact"
+          method="POST"
+          data-netlify="true"
+          data-netlify-honeypot="bot-field"
+          onSubmit={handleSubmit}
+          initial={{ opacity: 0.01, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+        >
+          <input type="hidden" name="form-name" value="contact" />
+          <input type="hidden" name="bot-field" />
 
-          <ContactForm
-            name="contact"
-            method="POST"
-            data-netlify="true"
-            data-netlify-honeypot="bot-field"
-            onSubmit={handleSubmit}
-            variants={itemVariants}
-            whileHover={{ y: -5 }}
-            transition={{ duration: 0.3 }}
+          <ContactTitle>Let&apos;s Connect</ContactTitle>
+
+          <FormGroup>
+            <Label htmlFor="name">Your Name</Label>
+            <ContactInput id="name" name="name" type="text" required placeholder="Enter your full name" />
+          </FormGroup>
+
+          <FormGroup>
+            <Label htmlFor="email">Email Address</Label>
+            <ContactInput id="email" name="email" type="email" required placeholder="your.email@example.com" />
+          </FormGroup>
+
+          <FormGroup>
+            <Label htmlFor="subject">Subject</Label>
+            <ContactInput id="subject" name="subject" type="text" required placeholder="What's this about?" />
+          </FormGroup>
+
+          <FormGroup>
+            <Label htmlFor="message">Message</Label>
+            <ContactInputMessage id="message" name="message" required placeholder="Say hello or share your ideas!" />
+          </FormGroup>
+
+          <ContactButton
+            type="submit"
+            disabled={isSubmitting}
+            whileHover={{ scale: 1.01, y: -1 }}
+            whileTap={{ scale: 0.99 }}
           >
-            <input type="hidden" name="form-name" value="contact" />
-            <input type="hidden" name="bot-field" />
+            <Send style={{ fontSize: 17 }} />
+            {isSubmitting ? "Sending..." : "Send Message"}
+          </ContactButton>
 
-            <ContactTitle>Let's Connect 🚀</ContactTitle>
-
-            <FormGroup variants={itemVariants}>
-              <Label htmlFor="name">Your Name</Label>
-              <ContactInput id="name" name="name" type="text" required placeholder="Enter your full name" />
-            </FormGroup>
-
-            <FormGroup variants={itemVariants}>
-              <Label htmlFor="email">Email Address</Label>
-              <ContactInput id="email" name="email" type="email" required placeholder="your.email@example.com" />
-            </FormGroup>
-
-            <FormGroup variants={itemVariants}>
-              <Label htmlFor="subject">Subject</Label>
-              <ContactInput id="subject" name="subject" type="text" required placeholder="What's this about?" />
-            </FormGroup>
-
-            <FormGroup variants={itemVariants}>
-              <Label htmlFor="message">Message</Label>
-              <ContactInputMessage id="message" name="message" required placeholder="Say hello or share your ideas!" />
-            </FormGroup>
-
-            <ContactButton type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Sending..." : "Send Message"}
-            </ContactButton>
-
-            {submitted && (
-              <p style={{ color: "limegreen", textAlign: "center", margin: 0 }}>
-                ✅ Message sent successfully!
-              </p>
-            )}
-            {error && (
-              <p style={{ color: "crimson", textAlign: "center", margin: 0 }}>
-                {error}
-              </p>
-            )}
-          </ContactForm>
-        </Wrapper>
-      </motion.div>
+          {submitted && <StatusMessage $ok>Message sent successfully!</StatusMessage>}
+          {error && <StatusMessage $ok={false}>{error}</StatusMessage>}
+        </ContactForm>
+      </Wrapper>
     </Container>
   );
 };
