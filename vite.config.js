@@ -43,24 +43,5 @@ export default defineConfig({
   plugins: [react(), localNetlifyChatPlugin()],
   build: {
     sourcemap: false,
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (!id.includes("node_modules")) return;
-          if (id.includes("three") || id.includes("@react-three") || id.includes("maath")) {
-            return "three-vendor";
-          }
-          if (id.includes("@mui") || id.includes("@emotion")) {
-            return "mui-vendor";
-          }
-          if (id.includes("framer-motion")) {
-            return "motion-vendor";
-          }
-          if (id.includes("react-router") || id.includes("react-dom") || id.includes("\\react\\") || id.includes("/react/")) {
-            return "react-vendor";
-          }
-        },
-      },
-    },
   },
 });
